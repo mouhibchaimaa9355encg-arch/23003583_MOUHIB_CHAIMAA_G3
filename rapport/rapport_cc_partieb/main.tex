@@ -1,0 +1,457 @@
+% =====================================================================
+%  RAPPORT : F1 Risque de crédit en Allemagne
+%  Examen individuel (Partie B) : projet de science des données
+%  appliqué à la finance. S7 FIN, cours BD & DS, ENCG-2026.
+%  Compiler avec pdfLaTeX (deux fois).
+%  Figures : le dossier "figures/" doit être à la RACINE du projet Overleaf
+%  (main.tex aussi de préférence à la racine, pas dans figures/).
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\frenchsetup{StandardLists=true}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[labelsep=colon]{caption}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+% Dossiers où LaTeX cherche les images (ajouté pour sécuriser les figures)
+\graphicspath{{figures/}{../figures/}{./}}
+
+% ========== Mise en page et commandes du gabarit ==========
+\addto\captionsfrench{%
+  \renewcommand{\tablename}{Tableau}%
+  \renewcommand{\refname}{Références et citations}}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\emergencystretch}{2em}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {1.2ex \@plus 0.4ex \@minus 0.2ex}{-1em}{\normalfont\normalsize\bfseries}}
+\makeatother
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcounter{nbacompleter}
+\DeclareRobustCommand{\acompleter}[1]{%
+  \stepcounter{nbacompleter}\textcolor{red}{\textit{[À compléter : #1]}}}
+\DeclareRobustCommand{\acel}[1]{%
+  \stepcounter{nbacompleter}\textcolor{red}{\textit{#1}}}
+
+% \insererfigure{fichier}{légende}{étiquette}
+% Cherche le fichier dans figures/, ../figures/, puis à la racine.
+% Si introuvable : cadre d'avertissement (le nom exact attendu est affiché).
+\newcommand{\insererfigure}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \IfFileExists{figures/#1}{\includegraphics[width=0.62\linewidth]{figures/#1}}{%
+      \IfFileExists{../figures/#1}{\includegraphics[width=0.62\linewidth]{../figures/#1}}{%
+        \IfFileExists{#1}{\includegraphics[width=0.62\linewidth]{#1}}{%
+          \fbox{\parbox[c][2.4cm][c]{0.6\linewidth}{\centering\small
+            Figure introuvable : \texttt{\detokenize{#1}}}}}}}%
+    \caption{#2}
+    \label{#3}
+  \end{figure}}
+
+% ---------- LIEN GITHUB ----------
+\newcommand{\lienDepot}{https://github.com/mouhibchaimaa9355encg-arch/23003583_MOUHIB_CHAIMAA_G3}
+% ---------------------------------
+\newcommand{\lienParDefaut}{https://github.com/identifiant/CodeApogee-Nom-Groupe}
+\newcommand{\afficherlien}{%
+  \ifx\lienDepot\lienParDefaut
+    \stepcounter{nbacompleter}\textcolor{red}{\expandafter\url\expandafter{\lienDepot}}%
+  \else
+    \expandafter\url\expandafter{\lienDepot}%
+  \fi}
+\newcommand{\photo}[1]{\includegraphics[width=3.5cm,height=4.5cm,keepaspectratio]{#1}}
+\newcommand{\insererphoto}{%
+  \IfFileExists{photo_etudiant.jpg}{\photo{photo_etudiant.jpg}}{%
+    \IfFileExists{photo_etudiant.png}{\photo{photo_etudiant.png}}{%
+      \fbox{\parbox[c][4.5cm][c]{3.5cm}{\centering\small\textcolor{red}{\textit{Photo de\\ l'étudiant(e)}}\\[4pt]
+        \scriptsize\texttt{photo\_etudiant.jpg}}}}}}
+\newcommand{\fichierlogo}{logo_encg_settat.png}
+\newcommand{\insererlogo}{%
+  \IfFileExists{\fichierlogo}{\includegraphics[height=2.8cm]{\fichierlogo}}{%
+    \IfFileExists{figures/\fichierlogo}{\includegraphics[height=2.8cm]{figures/\fichierlogo}}{%
+      \IfFileExists{../figures/\fichierlogo}{\includegraphics[height=2.8cm]{../figures/\fichierlogo}}{%
+        \fbox{\parbox[c][2.8cm][c]{6.5cm}{\centering\small Logo de l'ENCG Settat\\[2pt]
+          \texttt{\detokenize\expandafter{\fichierlogo}}}}}}}}
+\AtEndDocument{\ifnum\value{nbacompleter}>0
+  \typeout{ATTENTION : il reste \arabic{nbacompleter} élément(s) à compléter.}\fi}
+% ===========================================================================
+
+\begin{document}
+
+% =====================================================================
+%  PAGE DE GARDE
+% =====================================================================
+\begin{titlepage}
+  \centering
+  \insererlogo\par
+  \vspace{0.8cm}
+  {\large Université Hassan 1\ier{} de Settat}\par
+  \vspace{0.2cm}
+  {\Large\bfseries École Nationale de Commerce et de Gestion de Settat}\par
+  \vspace{0.1cm}
+  {\large ENCG Settat}\par
+  \vspace{1.6cm}
+  \rule{\linewidth}{0.8pt}\par
+  \vspace{0.5cm}
+  {\large Cours BD \& DS : examen individuel (Partie B)}\par
+  \vspace{0.3cm}
+  {\Large Rapport de projet de science des données appliqué à la finance}\par
+  \vspace{0.7cm}
+  {\LARGE\bfseries F1 : Risque de crédit en Allemagne}\par
+  \vspace{0.5cm}
+  \rule{\linewidth}{0.8pt}\par
+  \vfill
+  \begin{minipage}[c]{0.66\linewidth}
+  \large
+  \begin{tabular}{@{}ll@{}}
+    Réalisé par          & Mouhib Chaimaa \\[3pt]
+    Code Apogée          & 23003583 \\[3pt]
+    Groupe et filière    & FIN3, S7 FIN \\[3pt]
+    Algorithme principal & n°8, régression logistique \\[3pt]
+    Enseignant       & MR abderrahim larhlimi
+ \\[3pt]
+  \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.3\linewidth}
+    \centering\insererphoto
+  \end{minipage}\par
+  \vspace{0.8cm}
+  {\large\textbf{Dépôt GitHub :} \afficherlien}\par
+  \vfill
+  {\large Année universitaire 2026-2027}\par
+  \vspace{0.2cm}
+  Remis le \today
+\end{titlepage}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:introduction}
+% =====================================================================
+\paragraph{Contexte.} Une banque doit décider d'accorder ou non un crédit. Accorder un crédit à un mauvais payeur coûte beaucoup plus cher que refuser un bon client. Le résultat de ce travail sert à un analyste crédit pour fixer la règle d'acceptation des dossiers.
+
+\paragraph{Problématique.} Parmi les demandeurs de crédit du jeu German Credit, peut-on repérer les mauvais payeurs de façon à réduire le coût moyen de décision par rapport à une règle naïve (« tout accorder ») ?
+
+\paragraph{Objectif mesurable.} Obtenir, sur le jeu de test, un coût moyen par dossier (mauvais payeur accepté $=5$, bon client refusé $=1$) inférieur d'au moins 20\,\% à celui de la référence « tout accorder ». Ce seuil de réussite a été fixé avant de voir les résultats du test.
+
+\paragraph{Nature du problème.} Classification binaire à coûts asymétriques : la cible prend deux valeurs (bon payeur ou mauvais payeur) et les deux types d'erreur n'ont pas le même coût, ce qui fait du seuil de décision un livrable à part entière.
+
+\paragraph{Organisation du rapport.} La section~\ref{sec:etat} présente l'état de l'art et la section~\ref{sec:travaux} les travaux liés. Les sections~\ref{sec:donnees} à~\ref{sec:protocole} décrivent les données, leur exploration, leur préparation, l'algorithme retenu et le protocole expérimental. La section~\ref{sec:resultats} présente les résultats, discutés en section~\ref{sec:discussion}, avant la conclusion (section~\ref{sec:conclusion}).
+
+% =====================================================================
+\section{État de l'art}
+\label{sec:etat}
+% =====================================================================
+Le scoring de crédit estime la probabilité qu'un demandeur ne rembourse pas, à partir des caractéristiques de son dossier. Les revues de référence montrent que les premières approches reposent sur des méthodes statistiques classiques, surtout l'analyse discriminante et la régression logistique, restées très utilisées pour leur lisibilité \cite{etat1,etat2}. L'apprentissage automatique (arbres, forêts aléatoires, boosting, réseaux de neurones, SVM) a ensuite été comparé à ces méthodes sur de nombreux jeux de données \cite{lie1,lie2}. Une particularité du domaine est l'asymétrie des coûts : refuser un bon client et accepter un mauvais payeur n'ont pas le même coût, et la décision optimale consiste alors à déplacer le seuil de probabilité au-dessous de 0,5 \cite{etat3}. La référence naïve habituelle est la décision uniforme (tout accorder ou tout refuser).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Panorama des approches pour le scoring de crédit}
+  \label{tab:etat}
+  \small
+  \begin{tabular}{@{}P{3cm} P{4.3cm} P{3.5cm} P{3.5cm} l@{}}
+    \toprule
+    Approche & Principe & Atouts & Limites & Réf. \\
+    \midrule
+    Décision uniforme (tout accorder) & Même décision pour tous les dossiers, sans modèle & Aucun apprentissage ; point de comparaison immédiat & Ne détecte aucun mauvais payeur & \cite{etat3} \\
+    Méthodes statistiques classiques (régression logistique, analyse discriminante) & Score linéaire transformé en probabilité de défaut & Coefficients lisibles ; peu de données requises ; probabilités utilisables pour un seuil & Relations supposées linéaires ; interactions non captées & \cite{etat1,etat2} \\
+    Apprentissage automatique (forêts, boosting, SVM, réseaux) & Modèles non linéaires et interactions apprises & Souvent meilleurs en classement sur de grands jeux & Moins lisibles ; réglages plus nombreux ; risque de surapprentissage sur petits échantillons & \cite{lie1,lie2} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Travaux liés}
+\label{sec:travaux}
+% =====================================================================
+\begin{table}[htbp]
+  \centering
+  \caption{Travaux liés}
+  \label{tab:travaux}
+  \small
+  \begin{tabular}{@{}P{2.4cm} P{2.8cm} P{2.8cm} P{3.4cm} P{3.8cm}@{}}
+    \toprule
+    Travail & Données & Méthode & Résultat principal & Différence avec ce travail \\
+    \midrule
+    Baesens et al., 2003 \cite{lie1} & Plusieurs jeux de crédit réels, dont German Credit & Comparaison de classifieurs (régression logistique, analyse discriminante, SVM, réseaux de neurones, arbres, etc.) & Les SVM par moindres carrés et les réseaux de neurones sont très performants, mais les méthodes classiques restent compétitives & Ici : un seul jeu, un seul modèle, évaluation par un coût asymétrique avec seuil choisi, et non par un classement seul \\
+    Lessmann et al., 2015 \cite{lie2} & Plusieurs jeux de crédit & Comparaison d'un grand nombre de classifieurs, dont des méthodes d'ensemble & Les méthodes d'ensemble dépassent la régression logistique, qui reste une référence solide & Ici : pas de comparaison avec un modèle d'ensemble (hors du temps imparti) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Positionnement.} Ce travail reprend de ces études l'idée de prendre la régression logistique comme modèle de base solide sur le jeu German Credit. Il apporte une évaluation centrée sur le coût de décision (5 contre 1) et sur le choix explicite du seuil, par validation croisée et sans utiliser le test. Il ne cherche pas à départager plusieurs familles de modèles.
+
+% =====================================================================
+\section{Jeu de données}
+\label{sec:donnees}
+% =====================================================================
+\begin{itemize}
+  \item \textbf{Nom et source :} German Credit Data (Statlog), UCI Machine Learning Repository \cite{donnees}, \url{https://archive.ics.uci.edu/ml/machine-learning-databases/statlog/german/german.data}
+  \item \textbf{Fichier utilisé :} \texttt{german.data}, téléchargé directement depuis l'adresse ci-dessus par le notebook et lu sans en-tête (les noms de colonnes sont donnés dans le code).
+  \item \textbf{Date d'extraction :} 17/11/2026
+  \item \textbf{Licence ou conditions d'utilisation :} CC BY 4.0 (indiquée sur la page UCI du jeu)
+  \item \textbf{Taille :} 1\,000 observations et 21 colonnes (20 variables explicatives et la cible). Pas de période ni de fréquence : ce sont des dossiers indépendants.
+  \item \textbf{Unité d'observation :} une ligne $=$ un dossier de demande de crédit.
+  \item \textbf{Variable cible :} \texttt{cible}, obtenue en recodant la dernière colonne du fichier (1 $=$ bon payeur, 2 $=$ mauvais payeur) : \texttt{cible}\,$=1$ si la valeur d'origine vaut 2 (mauvais payeur), 0 sinon, pour que « 1 » désigne le défaut à détecter.
+  \item \textbf{Adéquation :} la cible indique l'issue du crédit et les variables décrivent le client et le crédit, donc le jeu permet de répondre à la problématique.
+  \item \textbf{Limites :} petit échantillon (1\,000 dossiers, soit 200 au test) ; classes déséquilibrées (700 bons payeurs contre 300 mauvais, soit 70\,\% et 30\,\%) ; jeu ancien et allemand, peu représentatif d'un portefeuille actuel ; variables catégorielles codées (A11, A12, \dots) ; pas de dimension temporelle ; coûts 5 contre 1 supposés fixes.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Dictionnaire des principales variables}
+  \label{tab:dictionnaire}
+  \small
+  \begin{tabular}{@{}l P{5.6cm} l l l c@{}}
+    \toprule
+    Variable & Description & Type & Unité & Rôle & Manquants (\%) \\
+    \midrule
+    \texttt{cible} & Mauvais payeur (1) ou bon payeur (0) & binaire & 0/1 & cible & 0 \\
+    \texttt{duree} & Durée du crédit & numérique & mois & explicative & 0 \\
+    \texttt{montant} & Montant du crédit & numérique & DM & explicative & 0 \\
+    \texttt{age} & Âge du demandeur & numérique & années & explicative & 0 \\
+    \texttt{taux\_remboursement} & Taux de remboursement (\% du revenu disponible) & numérique & \% & explicative & 0 \\
+    \texttt{statut\_compte} & Statut du compte courant (A11 à A14) & catégorielle & code & explicative & 0 \\
+    \texttt{historique\_credit} & Historique de crédit & catégorielle & code & explicative & 0 \\
+    \texttt{objet} & Objet du crédit & catégorielle & code & explicative & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Aucune variable n'est créée en dehors de la cible. Les 13 autres variables explicatives (épargne, ancienneté d'emploi, logement, etc.) sont utilisées par le modèle mais ne sont pas détaillées ici.
+
+% =====================================================================
+\section{Exploration}
+\label{sec:exploration}
+% =====================================================================
+\paragraph{Statistiques descriptives.} La durée moyenne est de 20,9 mois (écart-type 12,1 ; de 4 à 72 mois). Le montant moyen est de 3\,271 DM (écart-type 2\,823 ; médiane 2\,319,5 ; de 250 à 18\,424 DM). L'âge moyen est de 35,5 ans (de 19 à 75 ans). La cible compte 700 bons payeurs et 300 mauvais payeurs.
+
+\paragraph{Qualité des données.} Valeurs manquantes : 0 (méthode \texttt{isna().sum()}), rien à imputer. Doublons : 0 (\texttt{duplicated().sum()}), rien à supprimer. Valeurs atypiques : 72 montants dépassent 7\,882 DM (règle de l'écart interquartile : $Q_3 + 1{,}5\times$ IQR). Je les conserve, car ce sont de vrais gros crédits et non des erreurs de saisie.
+
+\insererfigure{cible.png}{Répartition de la cible (0 $=$ bon payeur, 1 $=$ mauvais payeur)}{fig:1}
+
+\noindent\textbf{Lecture de la figure~\ref{fig:1}.} Les classes sont déséquilibrées : 700 bons payeurs contre 300 mauvais payeurs. L'accuracy serait trompeuse, car « tout accorder » aurait déjà 70\,\% de bonnes réponses. J'utilise donc le coût moyen et le rappel des mauvais payeurs, avec un découpage stratifié.
+
+\insererfigure{montant.png}{Montant du crédit (DM) selon la cible}{fig:2}
+
+\noindent\textbf{Lecture de la figure~\ref{fig:2}.} La médiane du montant des mauvais payeurs est un peu plus élevée que celle des bons payeurs (2\,574,5 DM contre 2\,244 DM), mais les deux distributions se recouvrent largement et contiennent beaucoup de montants élevés. Le montant seul ne sépare pas bien les classes : il faut un modèle qui combine plusieurs variables.
+
+\insererfigure{statut_compte.png}{Taux de mauvais payeurs (\%) selon le statut du compte courant}{fig:3}
+
+\noindent\textbf{Lecture de la figure~\ref{fig:3}.} Le taux de mauvais payeurs va de 11,7\,\% (code A14) à 49,3\,\% (code A11), en passant par 39,0\,\% (A12) et 22,2\,\% (A13). Le statut du compte courant est donc très lié au risque. Il s'agit d'une corrélation observée dans ces données, pas d'une preuve de causalité.
+
+% =====================================================================
+\section{Préparation}
+\label{sec:preparation}
+% =====================================================================
+\begin{itemize}
+  \item \textbf{Nettoyage :} aucun traitement nécessaire (0 valeur manquante, 0 doublon) ; les montants atypiques sont conservés (section~\ref{sec:exploration}).
+  \item \textbf{Variables créées :} aucune, hormis la cible (tableau~\ref{tab:dictionnaire}).
+  \item \textbf{Encodage et mise à l'échelle :} encodage \textit{one-hot} des variables catégorielles, car le modèle ne peut pas utiliser directement des codes comme « A11 » ; les catégories inconnues au test sont ignorées. Standardisation des 7 variables numériques, \emph{nécessaire ici} car la régression logistique est régularisée (pénalité L2) et sensible à l'échelle : le montant, en milliers de DM, écraserait sinon l'âge ou la durée.
+  \item \textbf{Découpage :} 80\,\% apprentissage (800 dossiers) et 20\,\% test (200), stratifié (30\,\% de mauvais payeurs dans les deux jeux), fait \emph{avant} toute transformation. Sans dimension temporelle, il n'y a pas de découpage chronologique.
+\end{itemize}
+
+\paragraph{Prévention des fuites.}
+\begin{itemize}
+  \item[$\boxtimes$] Transformations ajustées sur l'apprentissage seulement, dans un \texttt{Pipeline} (\texttt{ColumnTransformer} puis régression logistique), donc réajustées dans chaque pli de validation croisée.
+  \item[$\square$] Découpage chronologique : sans objet, les dossiers sont indépendants et non datés.
+  \item[$\square$] Variables construites avec le passé / écart d'horizon $h$ : sans objet, aucune variable n'est construite et la cible ne porte pas sur un horizon.
+  \item[$\boxtimes$] Aucune variable explicative ne contient la cible : elle est séparée des variables explicatives (\texttt{X}, \texttt{y}) avant tout ajustement.
+  \item[$\boxtimes$] Le jeu de test n'est utilisé pour aucun réglage (choix du modèle, de $C$ ou du seuil) : il sert uniquement à l'évaluation finale et aux analyses a posteriori (erreurs, importance par permutation). Le seuil de décision est choisi sur les probabilités hors-pli de l'apprentissage.
+\end{itemize}
+L'alignement a été vérifié en affichant une ligne transformée (ajustée sur l'apprentissage) et en contrôlant que la part de mauvais payeurs est de 30\,\% à l'apprentissage comme au test.
+
+% =====================================================================
+\section{Algorithme}
+\label{sec:algorithme}
+% =====================================================================
+\paragraph{Choix.} Algorithme n°8 de l'annexe A (régression logistique, \texttt{LogisticRegression} de scikit-learn \cite{sklearn}, support de cours \cite{support}). Il convient à un problème de classification binaire, à un petit échantillon (1\,000 lignes), au besoin d'interpréter les coefficients et au besoin d'une probabilité pour régler le seuil selon les coûts. Je n'ai pas retenu le KNN (n°9) : il est sensible à l'échelle des variables, peu interprétable, et ses probabilités sont grossières avec peu de données. Ce choix est cohérent avec l'état de l'art, où la régression logistique est la référence du scoring \cite{etat1,etat2}.
+
+\paragraph{Principe.} Le modèle combine les caractéristiques du client en un score linéaire, puis transforme ce score en probabilité de défaut grâce à la fonction logistique. Les coefficients sont appris en minimisant la perte logistique (log-vraisemblance négative) avec une pénalité L2 qui limite leur taille. Le dossier est refusé si la probabilité dépasse un seuil.
+
+\paragraph{Formule essentielle.}
+\begin{equation}
+  P(y=1\mid x) = \frac{1}{1+\exp\!\big(-(\beta_0 + \beta_1 x_1 + \dots + \beta_p x_p)\big)}
+  \label{eq:principale}
+\end{equation}
+où $y=1$ désigne un mauvais payeur, $x_1,\dots,x_p$ sont les caractéristiques du client (après encodage et standardisation), $\beta_0$ est la constante, $\beta_1,\dots,\beta_p$ sont les coefficients et $\exp$ est l'exponentielle, qui ramène le score entre 0 et 1.
+
+\paragraph{Seuil de décision.} Avec un coût $c_{FN}=5$ (mauvais payeur accepté) et $c_{FP}=1$ (bon client refusé), le seuil théorique est $c_{FP}/(c_{FP}+c_{FN}) = 1/6 \approx 0{,}17$ \cite{etat3}. Il est ici choisi à partir des données de validation.
+
+\paragraph{Paramètres appris.} Les coefficients $\beta_0,\dots,\beta_p$. Les hyperparamètres, fixés par moi, sont $C$ et le seuil.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Hyperparamètres étudiés}
+  \label{tab:hyper}
+  \small
+  \begin{tabular}{@{}l P{6.4cm} l l@{}}
+    \toprule
+    Hyperparamètre & Rôle et effet attendu & Valeurs testées & Valeur retenue \\
+    \midrule
+    $C$ & Inverse de la force de régularisation. Petit $C$ : modèle plus simple, moins de surapprentissage ; grand $C$ : modèle plus flexible & 0,01 ; 0,1 ; 1 ; 10 ; 100 & 0,1 \\
+    Seuil de décision & On refuse si la probabilité de défaut dépasse le seuil ; un seuil plus bas refuse plus de dossiers & de 0,05 à 0,95 (pas de 0,01), choisi hors-pli & 0,18 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Protocole expérimental}
+\label{sec:protocole}
+% =====================================================================
+\begin{table}[htbp]
+  \centering
+  \caption{Découpage des données}
+  \label{tab:decoupage}
+  \small
+  \begin{tabular}{@{}l l r@{}}
+    \toprule
+    Ensemble & Période ou proportion & Observations \\
+    \midrule
+    Apprentissage & 80\,\% (stratifié, graine 42) & 800 \\
+    Validation & Validation croisée stratifiée à 5 plis dans l'apprentissage & 800 (5 plis de 160) \\
+    Test & 20\,\% (stratifié), réservé à l'évaluation finale (aucun réglage) & 200 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Référence naïve :} tout classer « bon payeur » (tout accorder), sans apprentissage. Son coût moyen vaut $0{,}3\times 5 = 1{,}5$ par dossier, puisque 30\,\% des dossiers sont des mauvais payeurs.
+  \item \textbf{Validation :} \texttt{GridSearchCV} avec \texttt{StratifiedKFold} à 5 plis, sur l'apprentissage seulement ; 5 configurations essayées ($C\in\{0{,}01;\,0{,}1;\,1;\,10;\,100\}$) ; score de sélection : AUC. Meilleur $C=0{,}1$ (AUC de validation 0,784). Le seuil est choisi sur les probabilités hors-pli de l'apprentissage (\texttt{cross\_val\_predict}), en minimisant le coût moyen, jamais sur le test.
+  \item \textbf{Métrique principale :} coût moyen par dossier $=(5\times FN + 1\times FP)/n$, où $FN$ est un mauvais payeur accepté et $FP$ un bon client refusé. Elle est exprimée en unités de coût par dossier et reflète l'asymétrie réelle des erreurs.
+  \item \textbf{Métriques secondaires :} le rappel des mauvais payeurs (part des défauts détectés) et l'AUC (qualité du classement, indépendante du seuil). L'accuracy est écartée, car trompeuse avec des classes déséquilibrées.
+  \item \textbf{Incertitude :} coût de validation $=0{,}512\pm0{,}063$ (moyenne et écart-type sur les 5 plis).
+  \item \textbf{Graine aléatoire :} 42.
+\end{itemize}
+
+% =====================================================================
+\section{Résultats}
+\label{sec:resultats}
+% =====================================================================
+\begin{table}[htbp]
+  \centering
+  \caption{Comparaison de la référence naïve et du modèle}
+  \label{tab:resultats}
+  \small
+  \begin{tabular}{@{}l c c c c@{}}
+    \toprule
+    Modèle & Coût moyen (validation) & Coût moyen (test) & Rappel (test) & AUC (test) \\
+    \midrule
+    Référence : tout accorder & 1,500 & 1,500 & 0 & 0,500 \\
+    Régression logistique, seuil 0,5 & 0,978 & 0,810 & 0,500 & 0,810 \\
+    Régression logistique, seuil 0,18 & 0,512 $\pm$ 0,063 & 0,535 & 0,883 & 0,810 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\noindent\small Le coût de validation de la référence est celui de l'apprentissage, car elle n'apprend rien. Le coût de validation à 0,5 est calculé sur les probabilités hors-pli.\normalsize
+
+\insererfigure{confusion.png}{Matrice de confusion sur le test (seuil optimal 0,18)}{fig:4}
+
+\paragraph{Lecture des résultats.} Sur le test, la référence coûte 1,500 par dossier. Le modèle au seuil 0,5 coûte 0,810 et, au seuil optimal 0,18, il coûte 0,535, soit une réduction de 64,3\,\% par rapport à la référence. Le rappel passe de 0 à 0,500 au seuil 0,5, puis à 0,883 au seuil 0,18. La figure~\ref{fig:4} détaille le résultat : 53 mauvais payeurs détectés, 7 acceptés à tort, 72 bons clients refusés et 68 bons clients acceptés. Le coût vérifie $(5\times 7 + 72)/200 = 0{,}535$. Le seuil optimal est plus bas que 0,5 parce qu'un mauvais payeur accepté coûte 5 fois plus qu'un bon client refusé.
+
+\paragraph{Analyse des erreurs.} Sur les 60 mauvais payeurs du test, 7 passent à travers (coût $7\times5=35$), et 72 bons clients sur 140 sont refusés (coût 72) : c'est le prix d'un seuil bas. Les faux négatifs sont des crédits plus petits et plus courts (montant moyen 3\,074 DM, durée moyenne 15 mois) que les mauvais payeurs détectés (4\,877 DM, 27,8 mois) : le modèle repère surtout les gros crédits longs. Les cas les plus mal classés ont une probabilité de défaut de 0,065 à 0,122 ; par exemple le dossier 190 (24 mois, 4\,591 DM, 54 ans, compte A14, probabilité 0,065), dont le statut A14 est associé au risque le plus faible.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Prédictions sur des observations non utilisées pour l'apprentissage (seuil 0,18)}
+  \label{tab:illustration}
+  \small
+  \begin{tabular}{@{}l l l P{7cm}@{}}
+    \toprule
+    Observation & Prédiction & Valeur réelle & Commentaire \\
+    \midrule
+    662 (21 mois, 2\,241 DM, 50 ans, A14) & Proba. 0,17, accorder & Bon payeur & Bien classé ; proche du seuil \\
+    430 (5 mois, 3\,448 DM, 74 ans, A14) & Proba. 0,04, accorder & Bon payeur & Bien classé, risque très faible \\
+    551 (6 mois, 1\,750 DM, 45 ans, A14) & Proba. 0,10, accorder & Bon payeur & Bien classé \\
+    263 (12 mois, 2\,748 DM, 57 ans, A14) & Proba. 0,30, refuser & Bon payeur & Faux positif : bon client refusé \\
+    347 (24 mois, 3\,758 DM, 23 ans, A12) & Proba. 0,41, refuser & Bon payeur & Faux positif : bon client refusé \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Sur ces 5 dossiers, 3 sont bien classés et 2 sont des faux positifs. Cela illustre le prix d'un seuil bas : des bons clients sont refusés pour éviter les défauts coûteux.
+
+% =====================================================================
+\section{Discussion des résultats}
+\label{sec:discussion}
+% =====================================================================
+\paragraph{Réponse à l'objectif.} L'objectif fixé dans l'introduction est atteint, car le coût moyen sur le test passe de 1,500 à 0,535, soit $-64{,}3\,\%$, bien au-delà du seuil de $-20\,\%$.
+
+\paragraph{Interprétation.} Le modèle fait mieux que la référence car il détecte 88,3\,\% des mauvais payeurs (53 sur 60). Les coefficients les plus forts sont \texttt{statut\_compte\_A14} ($-0{,}72$, diminue la probabilité de défaut), \texttt{statut\_compte\_A11} ($+0{,}53$, l'augmente), \texttt{historique\_credit\_A34} ($-0{,}53$) et \texttt{epargne\_A61} ($+0{,}46$), les autres variables étant fixées. L'importance par permutation, calculée sur le test à titre d'analyse a posteriori, confirme que le statut du compte domine (baisse d'AUC de 0,101), loin devant la durée (0,029) et l'historique de crédit (0,028) (figure~\ref{fig:7} en annexe). Ce sont des associations dans ces données, pas des relations de cause à effet.
+
+\paragraph{Surapprentissage et généralisation.} Le coût à l'apprentissage (0,466) est un peu plus faible que celui du test (0,535) : le modèle surapprend légèrement. Pour $C=0{,}1$, l'AUC est de 0,831 à l'apprentissage et de 0,784 en validation ; l'écart grandit pour les valeurs de $C$ plus élevées (figure~\ref{fig:5} en annexe). Pour tester la stabilité, j'ai relancé toute la procédure avec 5 autres découpages (analyse de robustesse séparée, sans retoucher aux réglages du résultat principal) : le modèle bat la référence dans 5 cas sur 5, avec un coût de 0,510 à 0,585 contre 1,500, et un seuil compris entre 0,14 et 0,22.
+
+\paragraph{Comparaison avec les travaux liés.} La bonne performance d'une régression logistique est cohérente avec \cite{lie1}, où les méthodes classiques restent compétitives. Je ne peux en revanche ni confirmer ni contredire \cite{lie2} (avantage des méthodes d'ensemble), car aucun modèle non linéaire n'a été testé ici.
+
+\paragraph{Limites et biais.} Le test ne compte que 200 dossiers, dont 60 mauvais payeurs, et le coût varie de 0,510 à 0,585 selon le découpage. Le seuil bas refuse 51\,\% des bons clients, un manque à gagner que la matrice de coûts 5 contre 1 ne mesure pas. Le jeu est ancien et allemand, peu représentatif d'un portefeuille actuel, et les coûts sont supposés fixes alors qu'un gros crédit défaillant coûte plus cher. Refuser un crédit selon l'âge ou le statut personnel pose enfin une question d'équité.
+
+\paragraph{Pistes d'amélioration.} (1) Comparer avec un modèle non linéaire (forêt aléatoire ou XGBoost) sur le même protocole. (2) Utiliser des coûts qui dépendent du montant du crédit et une validation croisée répétée pour un seuil plus stable.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% =====================================================================
+Oui : la régression logistique avec un seuil de 0,18 réduit le coût moyen de 64,3\,\% par rapport à « tout accorder » sur le test (de 1,500 à 0,535 par dossier), bien au-delà de l'objectif de 20\,\%. Le modèle détecte 53 mauvais payeurs sur 60, au prix de 72 bons clients refusés sur 140. Le seuil compte autant que le modèle : à 0,5 le coût est de 0,810. Le résultat reste à nuancer à cause du petit échantillon (200 dossiers de test) ; une perspective est de le comparer à un modèle non linéaire et à des coûts dépendant du montant.
+
+% =====================================================================
+\begin{thebibliography}{9}
+  \bibitem{donnees} H.~Hofmann, « Statlog (German Credit Data) », UCI Machine Learning Repository, 1994, \url{https://doi.org/10.24432/C5NC77}, consulté le 17/11/2026.
+  \bibitem{etat1} D.~J.~Hand et W.~E.~Henley, « Statistical classification methods in consumer credit scoring: a review », \textit{Journal of the Royal Statistical Society: Series A}, vol.~160, n°~3, p.~523-541, 1997.
+  \bibitem{etat2} L.~C.~Thomas, « A survey of credit and behavioural scoring: forecasting financial risk of lending to consumers », \textit{International Journal of Forecasting}, vol.~16, n°~2, p.~149-172, 2000.
+  \bibitem{etat3} C.~Elkan, « The foundations of cost-sensitive learning », \textit{Proceedings of the 17th International Joint Conference on Artificial Intelligence (IJCAI)}, p.~973-978, 2001.
+  \bibitem{lie1} B.~Baesens, T.~Van~Gestel, S.~Viaene, M.~Stepanova, J.~Suykens et J.~Vanthienen, « Benchmarking state-of-the-art classification algorithms for credit scoring », \textit{Journal of the Operational Research Society}, vol.~54, n°~6, p.~627-635, 2003.
+  \bibitem{lie2} S.~Lessmann, B.~Baesens, H.-V.~Seow et L.~C.~Thomas, « Benchmarking state-of-the-art classification algorithms for credit scoring: an update of research », \textit{European Journal of Operational Research}, vol.~247, n°~1, p.~124-136, 2015.
+  \bibitem{sklearn} F.~Pedregosa \textit{et al.}, « Scikit-learn: Machine Learning in Python », \textit{Journal of Machine Learning Research}, vol.~12, p.~2825-2830, 2011.
+  \bibitem{support} Support du cours BD \& DS, notebook \texttt{Tp\_ML.ipynb}, ENCG-2026.
+\end{thebibliography}
+
+% =====================================================================
+\appendix
+
+\section{Reproduction}
+\label{ann:reproduction}
+Code et notebook disponibles dans le dépôt \afficherlien.
+\begin{enumerate}
+  \item Cloner le dépôt : \texttt{git clone} suivi du lien ci-dessus.
+  \item Installer les dépendances : \texttt{pip install -r requirements.txt}. Le fichier \texttt{german.data} est téléchargé automatiquement par le notebook depuis l'adresse UCI indiquée à la section~\ref{sec:donnees} (il peut aussi être placé à la main dans \texttt{data/raw/}).
+  \item Exécuter le notebook du dépôt avec « Redémarrer et tout exécuter » (environ 1 minute, graine 42). Les figures sont enregistrées dans le dossier \texttt{figures/}.
+\end{enumerate}
+
+\section{Tableaux et figures complémentaires}
+\label{ann:complements}
+\insererfigure{validation_C.png}{Courbe de validation : AUC selon $C$ (échelle logarithmique)}{fig:5}
+La figure~\ref{fig:5} montre que l'AUC d'apprentissage augmente avec $C$ (de 0,806 à 0,842) alors que l'AUC de validation est maximale pour $C=0{,}1$ (0,784) puis baisse (0,756 pour $C=100$) : c'est du surapprentissage.
+
+\insererfigure{cout_seuil.png}{Coût moyen selon le seuil (apprentissage, probabilités hors-pli)}{fig:6}
+La figure~\ref{fig:6} montre un coût minimal (0,512) pour un seuil de 0,18, proche du seuil théorique $1/6$ ; au seuil 0,5, le coût hors-pli monte à 0,978.
+
+\insererfigure{importance.png}{Importance par permutation (baisse d'AUC sur le test)}{fig:7}
+La figure~\ref{fig:7} montre que le statut du compte courant est la variable dont la permutation fait le plus baisser l'AUC (0,101), devant la durée (0,029), l'historique de crédit (0,028) et l'objet du crédit (0,027).
+
+\section{Déclaration des outils d'IA}
+\label{ann:ia}
+\begin{table}[htbp]
+  \centering
+  \caption{Ressources et outils d'IA utilisés}
+  \label{tab:ia}
+  \small
+  \begin{tabular}{@{}P{3cm} P{4.8cm} P{3.3cm} P{4.4cm}@{}}
+    \toprule
+    Outil ou ressource & Usage précis & Parties concernées & Vérification effectuée \\
+    \midrule
+    Claude (Anthropic), 17/11/2026 & Suggestion de structure, de code et de rédaction du notebook ; calcul préalable des résultats & Notebook, sections 1 à 10 & \acel{exécution dans Colab, comparaison des sorties avec les chiffres du texte} \\
+    Claude (Anthropic), 24/11/2026 & Mise en forme du rapport LaTeX à partir du notebook et du gabarit & Ce rapport & \acel{relecture des chiffres du rapport face aux sorties du notebook} \\
+    Documentation scikit-learn & Consultation des paramètres & Sections 4 à 7 & Paramètres testés dans le notebook \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}
